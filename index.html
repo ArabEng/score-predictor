@@ -180,7 +180,7 @@ Open the link, pick a name and a 4-digit PIN, and start predicting: ${APP_URL}
 /* ---------- language ---------- */
 const STR={
 en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions League — <b>3 pts</b> exact score, <b>1 pt</b> right result, <b>🃏 joker</b> doubles, <b>⚡ +1</b> upset bonus",
- namePh:"Your name",toLogin:"Already joined? Log in",mdFull:n=>"Matchweek "+n,picked:(a,b)=>`${a}/${b} predicted`,jkIn:t=>`🃏 joker on ${t}`,jkNone:"🃏 joker not played yet",moreGW:n=>`Show more gameweeks (${n} more to come)`,yourPts:n=>`your points: ${n}`,jokerOn:"🃏 Joker played — double points",jokerOff:"🃏 Play joker (×2)",jk_no_pick:"Save a score first, then play your joker.",jk_joker_used:"Your joker for this matchweek is already in play.",jk_locked:"This match has kicked off",
+ namePh:"Your name",toLogin:"Already joined? Log in",syncOn:(t,r,k,a)=>`🔄 Auto-sync is on · last run ${t} · last 24 h: ${r} results, ${k} kick-off times, ${a} new fixtures`,syncWait:"🔄 Auto-sync is on · waiting for its first run (every 10 minutes)",syncOff:"Results are entered by hand. Run update-4-autosync.sql in Supabase to fill them in automatically.",syncErr:e=>`⚠️ Auto-sync problem: ${e}`,mdFull:n=>"Matchweek "+n,picked:(a,b)=>`${a}/${b} predicted`,jkIn:t=>`🃏 joker on ${t}`,jkNone:"🃏 joker not played yet",moreGW:n=>`Show more gameweeks (${n} more to come)`,yourPts:n=>`your points: ${n}`,jokerOn:"🃏 Joker played — double points",jokerOff:"🃏 Play joker (×2)",jk_no_pick:"Save a score first, then play your joker.",jk_joker_used:"Your joker for this matchweek is already in play.",jk_locked:"This match has kicked off",
  potwT:"Player of the week",wc:d=>`week of ${d}`,soFar:"so far",streakT:n=>`${n} correct results in a row`,
  potwMsg:(n,p,d)=>`👑 Player of the week (week of ${d}): ${n} with ${p} pts!`,howT:"How points & badges work",
  howPts:["Exact score: 3 points. Right result (win, draw or loss) but wrong score: 1 point. Otherwise 0.","⚡ Upset bonus: +1 when you got the result right and fewer than a third of the players who predicted that match did.","🃏 Joker: one per matchweek in each competition. It doubles that match’s points, bonus included. Nobody sees it until kick-off; you can move it until the jokered match starts.","👑 Player of the week: most points from Monday to Sunday (UK time), all competitions. 🔥 next to a name = current run of correct results."],
@@ -212,7 +212,7 @@ en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions L
  waTable:"Share table on WhatsApp",waInvite:"Invite friends on WhatsApp",copyLink:"Copy app link",copied:"Link copied",copyFail:"Couldn’t copy — the link is ",
  tableTitle:"Score Predictor League — table",ptsW:"pts",exactW:"exact",waShort:"Invite on WhatsApp"},
 ar:{title:"دوري توقعات النتائج",rule:"الدوري الإنجليزي · الدوري الإسباني · دوري أبطال أوروبا — <b>3 نقاط</b> للنتيجة الصحيحة تماماً، <b>نقطة واحدة</b> لتوقع الفائز أو التعادل، <b>🃏 الجوكر</b> يضاعف النقاط، <b>⚡ +1</b> مكافأة المفاجأة",
- namePh:"اسمك",toLogin:"انضممت من قبل؟ سجّل الدخول",mdFull:n=>"الجولة "+n,picked:(a,b)=>`توقعت ${a} من ${b}`,jkIn:t=>`🃏 الجوكر على ${t}`,jkNone:"🃏 لم تلعب الجوكر بعد",moreGW:n=>`عرض جولات أكثر (${n} قادمة)`,yourPts:n=>`نقاطك: ${n}`,jokerOn:"🃏 تم لعب الجوكر — نقاط مضاعفة",jokerOff:"🃏 العب الجوكر (×2)",jk_no_pick:"احفظ النتيجة أولاً ثم العب الجوكر.",jk_joker_used:"جوكر هذه الجولة مستخدم في مباراة بدأت.",jk_locked:"بدأت المباراة",
+ namePh:"اسمك",toLogin:"انضممت من قبل؟ سجّل الدخول",syncOn:(t,r,k,a)=>`🔄 التحديث التلقائي يعمل · آخر تشغيل ${t} · آخر 24 ساعة: ${r} نتائج، ${k} أوقات مباريات، ${a} مباريات جديدة`,syncWait:"🔄 التحديث التلقائي يعمل · بانتظار أول تشغيل (كل 10 دقائق)",syncOff:"النتائج تُدخل يدوياً. شغّل update-4-autosync.sql في Supabase لتعبئتها تلقائياً.",syncErr:e=>`⚠️ مشكلة في التحديث التلقائي: ${e}`,mdFull:n=>"الجولة "+n,picked:(a,b)=>`توقعت ${a} من ${b}`,jkIn:t=>`🃏 الجوكر على ${t}`,jkNone:"🃏 لم تلعب الجوكر بعد",moreGW:n=>`عرض جولات أكثر (${n} قادمة)`,yourPts:n=>`نقاطك: ${n}`,jokerOn:"🃏 تم لعب الجوكر — نقاط مضاعفة",jokerOff:"🃏 العب الجوكر (×2)",jk_no_pick:"احفظ النتيجة أولاً ثم العب الجوكر.",jk_joker_used:"جوكر هذه الجولة مستخدم في مباراة بدأت.",jk_locked:"بدأت المباراة",
  potwT:"لاعب الأسبوع",wc:d=>`أسبوع ${d}`,soFar:"حتى الآن",streakT:n=>`${n} نتائج صحيحة متتالية`,
  potwMsg:(n,p,d)=>`👑 لاعب الأسبوع (أسبوع ${d}): ${n} برصيد ${p} نقطة!`,howT:"كيف تُحسب النقاط والأوسمة",
  howPts:["النتيجة الصحيحة تماماً: 3 نقاط. الفائز أو التعادل صحيح مع نتيجة خاطئة: نقطة واحدة. غير ذلك 0.","⚡ مكافأة المفاجأة: +1 إذا توقعت النتيجة صحيحاً وتوقعها صحيحاً أقل من ثلث من توقعوا هذه المباراة.","🃏 الجوكر: واحد لكل جولة في كل بطولة. يضاعف نقاط المباراة مع المكافأة. لا يراه أحد قبل انطلاق المباراة، ويمكنك نقله حتى تبدأ المباراة التي عليها الجوكر.","👑 لاعب الأسبوع: أكثر نقاط من الاثنين إلى الأحد (بتوقيت بريطانيا) في كل البطولات. 🔥 بجانب الاسم = سلسلة النتائج الصحيحة الحالية."],
@@ -253,7 +253,9 @@ if(!STR[LANG])LANG="en";
 const T=k=>STR[LANG][k];
 const LOC=()=>LANG==="ar"?"ar-IQ-u-nu-latn":undefined;
 const team=n=>LANG==="ar"&&TEAM_AR[n]?TEAM_AR[n]:n;
-const rdL=r=>{const x=/^MD (\d+)$/.exec(r||"");return x?T("md")(x[1]):(r||"")};
+const KO_AR={"Play-off":"الملحق","Round of 16":"دور الـ16","Quarter-final":"ربع النهائي","Semi-final":"نصف النهائي","Final":"النهائي"};
+const rdL=r=>{const x=/^MD (\d+)$/.exec(r||"");if(x)return T("md")(x[1]);
+  if(LANG==="ar"&&r){const y=/^(.+?)(?: · leg (\d))?$/.exec(r);if(y&&KO_AR[y[1]])return KO_AR[y[1]]+(y[2]?" · "+(y[2]==="1"?"ذهاب":"إياب"):"")}return r||""};
 function applyLang(){
   const h=document.documentElement;h.lang=LANG;h.dir=LANG==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-i]").forEach(el=>el.textContent=T(el.dataset.i));
@@ -384,7 +386,7 @@ function picksH(m){
 const closedGW=new Set((store.get("spl-gw-closed")||"").split(",").filter(Boolean));
 function groupRounds(list){const G=new Map();for(const m of list){const k=roundKey(m);if(!G.has(k))G.set(k,{k,comp:m.comp,rd:m.rd,ms:[]});G.get(k).ms.push(m)}
   for(const g of G.values()){g.ms.sort((x,y)=>gDate(x)-gDate(y)||x.ko-y.ko);g.first=gDate(g.ms[0]);g.last=gDate(g.ms[g.ms.length-1])}return [...G.values()]}
-const gwTitle=g=>{const x=/^MD (\d+)$/.exec(g.rd||"");return x?T("mdFull")(x[1]):(g.rd||T("wc")(wkLbl(weekStart(g.ms[0].ko))))};
+const gwTitle=g=>{const x=/^MD (\d+)$/.exec(g.rd||"");return x?T("mdFull")(x[1]):(g.rd?rdL(g.rd):T("wc")(wkLbl(weekStart(g.ms[0].ko))))};
 const rangeLbl=g=>{const a=dayLbl(g.first),b=dayLbl(g.last);return a===b?a:a+" – "+b};
 function cardsH(ms,mode){let out="",last="";
   for(const m of ms){const d=dayLbl(gDate(m));if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}out+=mode==="res"?resCardH(m):predCardH(m)}
@@ -497,7 +499,7 @@ function manageH(){
     <button class="btn" data-act="res">${T("save")}</button><button class="btn del" data-act="del">${T("del")}</button></div></div>`;
   const sec=(h,l,e,ko)=>`<h2>${h}</h2>`+(l.length?l.map(m=>rowH(m,ko)).join(""):`<p class="note">${e}</p>`);
   const pl=Object.keys(P).filter(id=>id!==me);
-  return `<div class="share"><a class="btn wa" href="${esc(waHref(INVITE_TXT))}" target="_blank" rel="noopener">${T("waInvite")}</a><button class="btn ghost" type="button" data-copy="1">${T("copyLink")}</button><span id="copyMsg" class="note"></span></div>
+  return `${syncH()}<div class="share"><a class="btn wa" href="${esc(waHref(INVITE_TXT))}" target="_blank" rel="noopener">${T("waInvite")}</a><button class="btn ghost" type="button" data-copy="1">${T("copyLink")}</button><span id="copyMsg" class="note"></span></div>
   ${sec(T("needRes"),need,T("caught"),false)}
   ${sec(T("next2"),soon,T("nothingSch"),true)}
   <p class="note">${esc(T("laterN")(later))}</p>
@@ -522,6 +524,15 @@ function manageH(){
   <p class="note" id="plMsg"></p>`;
 }
 
+/* ---------- auto-sync status (organiser) ---------- */
+let syncInfo=null;
+async function loadSync(){if(!canEdit)return;try{syncInfo=await rpc("sync_status")}catch(e){syncInfo={missing:true}}}
+function syncH(){const x=syncInfo;if(!x)return "";
+  if(x.missing||!x.enabled)return `<p class="note">${esc(T("syncOff"))}</p>`;
+  if(x.note)return `<p class="note" style="color:var(--r)">${esc(T("syncErr")(x.note))}</p>`;
+  if(!x.last)return `<p class="note">${esc(T("syncWait"))}</p>`;
+  const t=new Date(x.last),d=x.today||{};
+  return `<p class="note">${esc(T("syncOn")(dayLbl(t)+" "+timeLbl(t),d.results||0,d.kickoffs||0,d.added||0))}</p>`}
 /* ---------- loading ---------- */
 let loading=false;
 async function refresh(){
@@ -534,7 +545,7 @@ async function refresh(){
     for(const k of b.picks)if(np[k.p])np[k.p].p[k.m]={h:k.h,a:k.a,j:!!k.j};
     mine={};for(const k of mp||[])mine[k.match_id]={h:k.h,a:k.a,j:!!k.joker};
     if(me&&np[me])for(const id in mine)if(!np[me].p[id])np[me].p[id]=mine[id];
-    P=np;SC=new Map();if(statusKey==="netErr")setStatus("");showWho();
+    P=np;SC=new Map();if(statusKey==="netErr")setStatus("");showWho();await loadSync();
     render();
   }catch(e){setStatus("netErr")}
   loading=false;

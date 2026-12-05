@@ -31,6 +31,12 @@ Hosting: the page on **Vercel** (free Hobby plan), the data on **Supabase** (fre
 1. Open the link and **Join** with the organiser name (`Alaaddin`) and a PIN. You'll see the **Manage** tab.
 2. Send the link to friends (the green WhatsApp button does it). They tap **Join** with a name and a PIN.
 
+## Automatic results (optional, recommended)
+`supabase/update-4-autosync.sql` makes the database fetch results, confirmed kick-off times and Champions League knockout ties from football-data.org every 10 minutes.
+1. Register free at football-data.org — the API key arrives by email.
+2. Put the key in place of `PASTE_YOUR_FOOTBALL_DATA_KEY` near the bottom of the file, then run it in the SQL Editor.
+3. Manage shows "Auto-sync is on" with the last run. Scores use the 90-minute result; anything you type in Manage is never overwritten.
+
 ## Running the league
 - **Results:** Manage → *Needs a result* → type the score → Save. Points update for everyone.
 - **Kick-off times:** Manage → *Next two weeks* → set the confirmed time → Save. Until then, provisional matches lock at the earliest time they could start.
