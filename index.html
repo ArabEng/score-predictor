@@ -44,6 +44,7 @@ header h1{margin:0;font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:8
 .who span{font-weight:600}
 #pinIn{width:96px!important;letter-spacing:4px;text-align:center}
 .hb{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#fff;color:var(--g);font-weight:600;font-size:15px}
+.swap{background:none;border:0;color:#fff;text-decoration:underline;font-size:14px;min-height:44px;padding:0 4px}
 .hb.ghost{background:none;border:1px solid rgba(255,255,255,.5);color:#fff}
 .authMsg{margin:-6px 0 12px;font-size:14px;color:var(--y);min-height:0}.authMsg:empty{display:none}
 .me input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 10px;min-height:44px;width:180px;font-size:16px;color:#fff}
@@ -62,8 +63,8 @@ nav.tabs button[aria-selected=true]{opacity:1;background:var(--bg);color:var(--i
       <form id="authForm" class="auth" hidden autocomplete="off">
         <input id="nameIn" maxlength="24" autocomplete="nickname" aria-label="Name">
         <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-label="PIN">
-        <button class="hb" id="joinBtn" type="submit" data-act="join" data-i="join">Join</button>
-        <button class="hb ghost" id="loginBtn" type="button" data-i="login">Log in</button>
+        <button class="hb" id="authBtn" type="submit">Join</button>
+        <button class="swap" id="swapBtn" type="button"></button>
       </form>
       <div id="who" class="who" hidden><span id="whoName"></span><button class="hb ghost" id="logoutBtn" type="button" data-i="logout">Log out</button></div>
       <a class="hwa" id="waBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg><span data-i="waShort">WhatsApp</span></a><button class="lang" id="langBtn" type="button" lang="ar">العربية</button>
@@ -155,9 +156,9 @@ Open the link, pick a name and a 4-digit PIN, and start predicting: ${APP_URL}
 /* ---------- language ---------- */
 const STR={
 en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions League — <b>3 pts</b> exact score, <b>1 pt</b> right result",
- namePh:"Your name",pinPh:"PIN",join:"Join",login:"Log in",logout:"Log out",signedIn:n=>`Playing as ${n}`,
+ namePh:"Your name",toLogin:"Already joined? Log in",toJoin:"New player? Join",pinPh:"PIN",join:"Join",login:"Log in",logout:"Log out",signedIn:n=>`Playing as ${n}`,
  needBoth:"Enter a name and a 4-digit PIN.",bad_name:"Pick a name of 1–24 characters.",bad_pin:"The PIN must be exactly 4 digits.",
- name_taken:"That name is taken. If it’s you, tap Log in.",bad_login:"Name or PIN not recognised. New here? Tap Join.",locked:"Too many wrong PINs — try again in 15 minutes.",
+ name_taken:"That name is taken. If it’s you, enter your PIN and tap Log in.",bad_login:"Name or PIN not recognised. First time here? Tap “New player? Join”.",locked:"Too many wrong PINs — try again in 15 minutes.",
  joinFirst:"Join or log in at the top to make predictions.",netErr:"Can’t reach the league server — check your connection.",
  tab_predict:"Predict",tab_results:"Results",tab_table:"Table",tab_manage:"Manage",
  all:"All",PL:"Premier League",LL:"LaLiga",UCL:"Champions League",md:n=>"MD "+n,
@@ -183,9 +184,9 @@ en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions L
  waTable:"Share table on WhatsApp",waInvite:"Invite friends on WhatsApp",copyLink:"Copy app link",copied:"Link copied",copyFail:"Couldn’t copy — the link is ",
  tableTitle:"Score Predictor League — table",ptsW:"pts",exactW:"exact",waShort:"Invite on WhatsApp"},
 ar:{title:"دوري توقعات النتائج",rule:"الدوري الإنجليزي · الدوري الإسباني · دوري أبطال أوروبا — <b>3 نقاط</b> للنتيجة الصحيحة تماماً، <b>نقطة واحدة</b> لتوقع الفائز أو التعادل",
- namePh:"اسمك",pinPh:"الرمز",join:"انضم",login:"دخول",logout:"خروج",signedIn:n=>`تلعب باسم ${n}`,
+ namePh:"اسمك",toLogin:"انضممت من قبل؟ سجّل الدخول",toJoin:"لاعب جديد؟ انضم",pinPh:"الرمز",join:"انضم",login:"دخول",logout:"خروج",signedIn:n=>`تلعب باسم ${n}`,
  needBoth:"أدخل اسماً ورمزاً سرياً من 4 أرقام.",bad_name:"اختر اسماً من 1 إلى 24 حرفاً.",bad_pin:"الرمز السري يجب أن يكون 4 أرقام بالضبط.",
- name_taken:"هذا الاسم مستخدم. إذا كان اسمك فاضغط دخول.",bad_login:"الاسم أو الرمز غير صحيح. جديد هنا؟ اضغط انضم.",locked:"محاولات خاطئة كثيرة — حاول بعد 15 دقيقة.",
+ name_taken:"هذا الاسم مستخدم. إذا كان اسمك فأدخل رمزك واضغط دخول.",bad_login:"الاسم أو الرمز غير صحيح. أول مرة هنا؟ اضغط «لاعب جديد؟ انضم».",locked:"محاولات خاطئة كثيرة — حاول بعد 15 دقيقة.",
  joinFirst:"انضم أو سجّل الدخول في الأعلى لتبدأ التوقع.",netErr:"تعذّر الوصول إلى خادم الدوري — تحقق من الاتصال.",
  tab_predict:"توقّع",tab_results:"النتائج",tab_table:"الترتيب",tab_manage:"الإدارة",
  all:"الكل",PL:"الدوري الإنجليزي",LL:"الدوري الإسباني",UCL:"دوري أبطال أوروبا",md:n=>"الجولة "+n,
@@ -272,7 +273,14 @@ const scoreH=(h,a)=>`<span class="sl"><span>${esc(h)}</span><span>–</span><spa
 let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
 const myPick=id=>draft[id]||mine[id]||(P[me]&&P[me].p[id])||{};
 
+let authMode=store.get("spl-known")?"login":"join";
+function showAuthMode(){
+  $("#authBtn").textContent=T(authMode==="join"?"join":"login");
+  $("#swapBtn").textContent=T(authMode==="join"?"toLogin":"toJoin");
+  const k=store.get("spl-known");if(authMode==="login"&&k&&!$("#nameIn").value)$("#nameIn").value=k;
+}
 function showWho(){
+  showAuthMode();
   const ok=!!meInfo;$("#authForm").hidden=ok;$("#who").hidden=!ok;
   if(ok)$("#whoName").textContent=T("signedIn")(meInfo.name);
   $("#manageTab").hidden=!canEdit;
@@ -442,13 +450,13 @@ async function auth(fn){
   const name=$("#nameIn").value.trim(),pin=$("#pinIn").value.trim();
   if(!name||!/^\d{4}$/.test(pin)){setAuthMsg("needBoth");return}
   try{const r=await rpc(fn,{p_name:name,p_pin:pin});
-    if(r.error){setAuthMsg(STR.en[r.error]?r.error:"bad_login");return}
-    token=r.token;store.set("spl-token",token);setAuthMsg("");$("#pinIn").value="";
+    if(r.error){setAuthMsg(STR.en[r.error]?r.error:"bad_login");if(r.error==="name_taken"){authMode="login";showAuthMode()}return}
+    token=r.token;store.set("spl-token",token);store.set("spl-known",name);authMode="login";setAuthMsg("");$("#pinIn").value="";
     await loadMe();await refresh();render(true);
   }catch(e){setAuthMsg("netErr")}
 }
-$("#authForm").addEventListener("submit",e=>{e.preventDefault();auth("register")});
-$("#loginBtn").addEventListener("click",()=>auth("login"));
+$("#authForm").addEventListener("submit",e=>{e.preventDefault();auth(authMode==="join"?"register":"login")});
+$("#swapBtn").addEventListener("click",()=>{authMode=authMode==="join"?"login":"join";setAuthMsg("");showAuthMode();$("#pinIn").focus()});
 $("#logoutBtn").addEventListener("click",()=>{token=null;store.set("spl-token",null);meInfo=null;me=null;canEdit=false;mine={};showWho();if(tab==="manage")tab="predict";refresh();render(true)});
 
 /* ---------- saving picks ---------- */
