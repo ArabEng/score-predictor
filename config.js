@@ -1,6 +1,6 @@
-// Fill these in from Supabase: Project Settings > API (or "Connect").
-// The publishable / anon key is designed to be public — it only allows what setup.sql permits.
+// Supabase connection for Score Predictor League.
+// The publishable key is meant to be public — it only allows what setup.sql permits.
 window.SPL_CONFIG = {
-  url: "",   // e.g. "https://abcdefghijklm.supabase.co"
-  key: ""    // the publishable key (sb_publishable_...) or the anon key (eyJ...)
+  url: "https://vodjuqikpdmvptwuzhhq.supabase.co",
+  key: "sb_publishable_TKxyiBVdIK3qUrKEybWXSw_-trQkANG"
 };
