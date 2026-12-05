@@ -17,6 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0c120e);--ink:light-dark(#0f1a13,#e8eee9);--mut:light-dark(#5b6a60,#93a398);--card:light-dark(#fff,#151e18);--line:light-dark(#dfe5df,#26322a);--g:#0d6b3a;--g2:#0a5a31;--y:#f5c518;--r:#d64531}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Cairo,system-ui,sans-serif;overflow-x:clip}
 :lang(ar) body,:lang(ar) h1,:lang(ar) h2,:lang(ar) nav.tabs button,:lang(ar) .day{font-family:Cairo,Barlow,system-ui,sans-serif}
 h1,h2,.sc,.num{font-family:"Barlow Condensed",Barlow,Cairo,sans-serif}
@@ -39,6 +40,7 @@ header h1{margin:0;font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:8
 .hwa{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;background:#1fa855;color:#fff;text-decoration:none;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px;font-weight:600}
 .lang{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
 .auth,.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.auth[hidden],.who[hidden],.chips[hidden]{display:none}
 .who span{font-weight:600}
 #pinIn{width:96px!important;letter-spacing:4px;text-align:center}
 .hb{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#fff;color:var(--g);font-weight:600;font-size:15px}
