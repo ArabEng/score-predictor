@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score Predictor League</title>
+<meta name="theme-color" content="#0d6b3a">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: matchday banter between friends, quick and clear on a phone
+   IDEA: a pitch-side scoreboard — chalk lines on mown grass
+   PICTURE: the fixture cards themselves, big score boxes you tap into
+   COLOUR and TYPE: pitch green dominant, chalk white, scoreboard yellow accent; Barlow Condensed scores
+   LAYOUT: green header band with tabs, one column of fixtures below */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0c120e);--ink:light-dark(#0f1a13,#e8eee9);--mut:light-dark(#5b6a60,#93a398);--card:light-dark(#fff,#151e18);--line:light-dark(#dfe5df,#26322a);--g:#0d6b3a;--g2:#0a5a31;--y:#f5c518;--r:#d64531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Cairo,system-ui,sans-serif;overflow-x:clip}
+:lang(ar) body,:lang(ar) h1,:lang(ar) h2,:lang(ar) nav.tabs button,:lang(ar) .day{font-family:Cairo,Barlow,system-ui,sans-serif}
+h1,h2,.sc,.num{font-family:"Barlow Condensed",Barlow,Cairo,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:repeating-linear-gradient(90deg,var(--g) 0 64px,var(--g2) 64px 128px);color:#fff;padding:22px 0 0;border-bottom:4px solid #fff}
+header h1{margin:0;font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:800}
+.rule{margin:4px 0 14px;opacity:.9;font-size:15px}
+.rule b{color:var(--y)}
+.me{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.me label{font-size:14px;opacity:.9}
+.hwa{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;background:#1fa855;color:#fff;text-decoration:none;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px;font-weight:600}
+.lang{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.auth,.who{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.who span{font-weight:600}
+#pinIn{width:96px!important;letter-spacing:4px;text-align:center}
+.hb{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#fff;color:var(--g);font-weight:600;font-size:15px}
+.hb.ghost{background:none;border:1px solid rgba(255,255,255,.5);color:#fff}
+.authMsg{margin:-6px 0 12px;font-size:14px;color:var(--y);min-height:0}.authMsg:empty{display:none}
+.me input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 10px;min-height:44px;width:180px;font-size:16px;color:#fff}
+.me input::placeholder{color:rgba(255,255,255,.6)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{flex:none;background:none;border:0;color:#fff;opacity:.75;padding:12px 16px;min-height:44px;font:600 18px "Barlow Condensed",sans-serif;border-radius:10px 10px 0 0}
+nav.tabs button[aria-selected=true]{opacity:1;background:var(--bg);color:var(--ink)}
+#status{font-size:14px;color:var(--mut);padding-top:10px}
+#status:empty{display:none}
+</style>
+<header>
+  <div class="wrap">
+    <h1 data-i="title">Score Predictor League</h1>
+    <p class="rule" data-ih="rule"></p>
+    <div class="me">
+      <form id="authForm" class="auth" hidden autocomplete="off">
+        <input id="nameIn" maxlength="24" autocomplete="nickname" aria-label="Name">
+        <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-label="PIN">
+        <button class="hb" id="joinBtn" type="submit" data-act="join" data-i="join">Join</button>
+        <button class="hb ghost" id="loginBtn" type="button" data-i="login">Log in</button>
+      </form>
+      <div id="who" class="who" hidden><span id="whoName"></span><button class="hb ghost" id="logoutBtn" type="button" data-i="logout">Log out</button></div>
+      <a class="hwa" id="waBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3Z"/></svg><span data-i="waShort">WhatsApp</span></a><button class="lang" id="langBtn" type="button" lang="ar">العربية</button>
+    </div>
+    <p class="authMsg" id="authMsg"></p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-t="predict" aria-selected="true" data-i="tab_predict">Predict</button>
+      <button role="tab" data-t="results" aria-selected="false" data-i="tab_results">Results</button>
+      <button role="tab" data-t="table" aria-selected="false" data-i="tab_table">Table</button>
+      <button role="tab" data-t="manage" aria-selected="false" id="manageTab" hidden data-i="tab_manage">Manage</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 4px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:22px;margin:22px 0 8px;font-weight:600;line-height:1.1}
+.day{font:600 15px Barlow,sans-serif;color:var(--mut);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.tag i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.fx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
+.tm{font-weight:600;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.tm.h{text-align:end}
+.box{display:flex;gap:6px;align-items:center}
+.box input{width:52px;height:52px;text-align:center;font:800 28px "Barlow Condensed",sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--bg);-moz-appearance:textfield}
+.box input::-webkit-inner-spin-button{-webkit-appearance:none}
+.box input:focus{border-color:var(--g)}
+.sl{display:inline-flex;gap:3px}
+.sc{display:flex;justify-content:center;gap:10px}
+.sc{font-size:30px;font-weight:800;min-width:88px;text-align:center;white-space:nowrap}
+.state{font-size:13px;color:var(--mut);margin-top:6px;text-align:center;min-height:18px}
+.state.ok{color:var(--g)}
+:root[data-theme=dark] .state.ok{color:#5fd18f}
+.picks{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;display:grid;gap:4px}
+.pk{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.pk span:last-child{white-space:nowrap}
+.pt{display:inline-block;min-width:34px;text-align:center;border-radius:6px;padding:0 6px;font-weight:600;margin-inline-start:6px;background:var(--line)}
+.pt.p3{background:var(--y);color:#1a1400}.pt.p1{background:var(--g);color:#fff}
+.empty{color:var(--mut);padding:24px 0}
+.me-row{font-weight:600}
+</style>
+<main class="wrap">
+  <div id="status"></div>
+  <div class="chips" id="chips"></div>
+  <section id="view"></section>
+</main>
+
+<style>
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:12px 10px;text-align:end;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:600}
+th:nth-child(2),td:nth-child(2){text-align:start;white-space:normal;width:100%}
+td.num{font-size:22px;font-weight:800}
+tr.lead td:first-child{color:var(--g)}
+.form{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.form .full{grid-column:1/-1}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.form input,.form select,.form textarea{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical;width:100%}
+.btn{min-height:44px;padding:10px 18px;border:0;border-radius:10px;background:var(--g);color:#fff;font-weight:600}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.wa{background:#1fa855;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.btn.del{background:none;border:1px solid var(--r);color:var(--r)}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.mrow .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.mrow .box input{width:46px;height:44px;font-size:22px}
+.note{font-size:14px;color:var(--mut)}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.mrow .acts{justify-content:flex-start}.tm{font-size:15px}.box input{width:46px;height:48px}.sc{min-width:70px;font-size:26px}}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CFG=window.SPL_CONFIG||{};
+const APP_URL=location.origin+location.pathname;
+const waHref=t=>"https://wa.me/?text="+encodeURIComponent(t);
+const INVITE_TXT=`⚽ Join our score predictions league — Premier League, LaLiga and Champions League. 3 points for the exact score, 1 point for the right result (win, draw or loss).
+Open the link, pick a name and a 4-digit PIN, and start predicting: ${APP_URL}
+
+⚽ انضم إلى دوري توقعات النتائج — الدوري الإنجليزي والإسباني ودوري أبطال أوروبا. 3 نقاط للنتيجة الصحيحة تماماً، ونقطة واحدة لتوقع الفائز أو التعادل.
+افتح الرابط، اختر اسماً ورمزاً سرياً من 4 أرقام، وابدأ التوقع: ${APP_URL}`;
+
+/* ---------- language ---------- */
+const STR={
+en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions League — <b>3 pts</b> exact score, <b>1 pt</b> right result",
+ namePh:"Your name",pinPh:"PIN",join:"Join",login:"Log in",logout:"Log out",signedIn:n=>`Playing as ${n}`,
+ needBoth:"Enter a name and a 4-digit PIN.",bad_name:"Pick a name of 1–24 characters.",bad_pin:"The PIN must be exactly 4 digits.",
+ name_taken:"That name is taken. If it’s you, tap Log in.",bad_login:"Name or PIN not recognised. New here? Tap Join.",locked:"Too many wrong PINs — try again in 15 minutes.",
+ joinFirst:"Join or log in at the top to make predictions.",netErr:"Can’t reach the league server — check your connection.",
+ tab_predict:"Predict",tab_results:"Results",tab_table:"Table",tab_manage:"Manage",
+ all:"All",PL:"Premier League",LL:"LaLiga",UCL:"Champions League",md:n=>"MD "+n,
+ tbc:"time TBC",saved:"Saved",saving:"Saving…",cantSave:"Couldn’t save — try again",both:"Enter both scores",kicked:"This match has kicked off",
+ closeAt:t=>`Picks close at kick-off, ${t}`,closeTbc:(d,t)=>`Kick-off time not confirmed yet · picks close ${d} ${t} at the latest`,
+ locked2:"Picks locked",kickedOff:"Kicked off",awaiting:"awaiting result",ft:"Full time",v:"v",
+ noFixtures:"No fixtures yet.",nothingLeft:"Nothing left to predict here. Check Results or the Table.",more:n=>`Show the next two weeks (${n} more fixtures to come)`,
+ predictNote:"Picks close at each match’s kick-off and then everyone’s picks are shown. No pick scores 0. Where the kick-off time isn’t confirmed yet, picks close at the earliest time that match could start.",
+ tzNote:z=>`Times are shown in your phone’s time zone (${z}).`,
+ nobody:"Nobody predicted this one.",noPick:"no pick",you:" (you)",player:"Player",noResults:"No results yet.",
+ tableEmpty:"The table fills in once results come in.",th:["#","Player","Pts","Exact","Result","Picks"],
+ tableNote:"Ties split by most exact scores. Picks close at each match’s kick-off; a missed pick scores 0.",
+ onlyOrg:"Only the organiser can manage fixtures.",addMatch:"Add a match",comp:"Competition",koDate:"Kick-off date",home:"Home team",away:"Away team",
+ koTime:"Kick-off time (your time)",add:"Add match",added:"Added",cantAdd:"Couldn’t add: ",pasteSev:"Paste several",
+ pasteHelp:"One per line: competition (PL, LL or UCL), date, time (your time), then Home v Away.",addAll:"Add all",
+ addedN:(n,b)=>`Added ${n}`+(b?` · ${b} line(s) not understood, left in the box`:""),needRes:"Needs a result",caught:"All caught up.",
+ next2:"Next two weeks",nothingSch:"Nothing scheduled.",laterN:n=>`${n} later fixtures are loaded and will appear here as they get close.`,
+ recent:"Recent results",noneYet:"No results entered yet.",save:"Save",del:"Delete",sure:"Tap again",failed:"Failed",bothS:"Both scores",
+ setKo:"Kick-off",koSaved:"Kick-off saved",
+ players:"Players",resetPin:"Reset PIN",remove:"Remove",newPin:"New 4-digit PIN",pinReset:n=>`PIN reset for ${n}`,removed:n=>`${n} removed`,
+ goals:t=>t+" goals",finalGoals:t=>t+" final goals",
+ setup:"This copy isn’t connected to its database yet — add the Supabase URL and key to config.js.",
+ waTable:"Share table on WhatsApp",waInvite:"Invite friends on WhatsApp",copyLink:"Copy app link",copied:"Link copied",copyFail:"Couldn’t copy — the link is ",
+ tableTitle:"Score Predictor League — table",ptsW:"pts",exactW:"exact",waShort:"Invite on WhatsApp"},
+ar:{title:"دوري توقعات النتائج",rule:"الدوري الإنجليزي · الدوري الإسباني · دوري أبطال أوروبا — <b>3 نقاط</b> للنتيجة الصحيحة تماماً، <b>نقطة واحدة</b> لتوقع الفائز أو التعادل",
+ namePh:"اسمك",pinPh:"الرمز",join:"انضم",login:"دخول",logout:"خروج",signedIn:n=>`تلعب باسم ${n}`,
+ needBoth:"أدخل اسماً ورمزاً سرياً من 4 أرقام.",bad_name:"اختر اسماً من 1 إلى 24 حرفاً.",bad_pin:"الرمز السري يجب أن يكون 4 أرقام بالضبط.",
+ name_taken:"هذا الاسم مستخدم. إذا كان اسمك فاضغط دخول.",bad_login:"الاسم أو الرمز غير صحيح. جديد هنا؟ اضغط انضم.",locked:"محاولات خاطئة كثيرة — حاول بعد 15 دقيقة.",
+ joinFirst:"انضم أو سجّل الدخول في الأعلى لتبدأ التوقع.",netErr:"تعذّر الوصول إلى خادم الدوري — تحقق من الاتصال.",
+ tab_predict:"توقّع",tab_results:"النتائج",tab_table:"الترتيب",tab_manage:"الإدارة",
+ all:"الكل",PL:"الدوري الإنجليزي",LL:"الدوري الإسباني",UCL:"دوري أبطال أوروبا",md:n=>"الجولة "+n,
+ tbc:"الوقت لم يُحدَّد",saved:"تم الحفظ",saving:"جارٍ الحفظ…",cantSave:"تعذّر الحفظ — حاول مجدداً",both:"أدخل النتيجتين",kicked:"بدأت المباراة",
+ closeAt:t=>`يُغلق التوقع عند انطلاق المباراة، ${t}`,closeTbc:(d,t)=>`وقت المباراة لم يُؤكَّد بعد · يُغلق التوقع ${d} ${t} على أبعد تقدير`,
+ locked2:"أُغلق التوقع",kickedOff:"بدأت المباراة",awaiting:"بانتظار النتيجة",ft:"انتهت المباراة",v:"ضد",
+ noFixtures:"لا توجد مباريات بعد.",nothingLeft:"لا توجد مباريات للتوقع هنا. راجع النتائج أو الترتيب.",more:n=>`عرض الأسبوعين التاليين (${n} مباراة قادمة)`,
+ predictNote:"يُغلق التوقع عند انطلاق كل مباراة، وبعدها تظهر توقعات الجميع. عدم التوقع = 0 نقاط. إذا لم يُؤكَّد وقت المباراة بعد، يُغلق التوقع في أبكر وقت ممكن لبدايتها.",
+ tzNote:z=>`الأوقات معروضة حسب توقيت هاتفك (${z}).`,
+ nobody:"لم يتوقع أحد هذه المباراة.",noPick:"لم يتوقع",you:" (أنت)",player:"لاعب",noResults:"لا توجد نتائج بعد.",
+ tableEmpty:"يظهر الترتيب بعد دخول النتائج.",th:["#","اللاعب","النقاط","نتيجة صحيحة","فائز صحيح","التوقعات"],
+ tableNote:"عند التعادل في النقاط يتقدّم صاحب أكثر نتائج صحيحة. يُغلق التوقع عند انطلاق كل مباراة؛ عدم التوقع = 0.",
+ onlyOrg:"إدارة المباريات للمنظّم فقط.",addMatch:"إضافة مباراة",comp:"البطولة",koDate:"تاريخ المباراة",home:"صاحب الأرض",away:"الضيف",
+ koTime:"وقت الانطلاق (بتوقيتك)",add:"أضف المباراة",added:"تمت الإضافة",cantAdd:"تعذّرت الإضافة: ",pasteSev:"لصق عدة مباريات",
+ pasteHelp:"مباراة في كل سطر: البطولة (PL أو LL أو UCL)، التاريخ، الوقت (بتوقيتك)، ثم Home v Away.",addAll:"أضف الكل",
+ addedN:(n,b)=>`تمت إضافة ${n}`+(b?` · ${b} سطر لم يُفهم وبقي في المربع`:""),needRes:"بحاجة إلى نتيجة",caught:"لا شيء معلّق.",
+ next2:"الأسبوعان القادمان",nothingSch:"لا مباريات.",laterN:n=>`${n} مباراة لاحقة محمّلة وستظهر هنا عند اقترابها.`,
+ recent:"آخر النتائج",noneYet:"لم تُدخل نتائج بعد.",save:"حفظ",del:"حذف",sure:"اضغط مجدداً",failed:"فشل",bothS:"النتيجتان",
+ setKo:"الانطلاق",koSaved:"تم حفظ الوقت",
+ players:"اللاعبون",resetPin:"إعادة تعيين الرمز",remove:"إزالة",newPin:"رمز جديد من 4 أرقام",pinReset:n=>`تم تغيير رمز ${n}`,removed:n=>`تمت إزالة ${n}`,
+ goals:t=>"أهداف "+t,finalGoals:t=>"أهداف "+t+" النهائية",
+ setup:"هذه النسخة غير متصلة بقاعدة البيانات بعد — أضف رابط Supabase والمفتاح في config.js.",
+ waTable:"شارك الترتيب على واتساب",waInvite:"ادعُ أصدقاءك على واتساب",copyLink:"انسخ رابط التطبيق",copied:"تم نسخ الرابط",copyFail:"تعذّر النسخ — الرابط هو ",
+ tableTitle:"دوري توقعات النتائج — الترتيب",ptsW:"نقطة",exactW:"صحيحة",waShort:"ادعُ عبر واتساب"}
+};
+const TEAM_AR={"Arsenal":"آرسنال","Aston Villa":"أستون فيلا","Bournemouth":"بورنموث","Brentford":"برينتفورد","Brighton":"برايتون","Chelsea":"تشيلسي","Coventry":"كوفنتري","Crystal Palace":"كريستال بالاس","Everton":"إيفرتون","Fulham":"فولهام","Hull City":"هال سيتي","Ipswich":"إيبسويتش","Leeds":"ليدز","Liverpool":"ليفربول","Man City":"مانشستر سيتي","Man Utd":"مانشستر يونايتد","Newcastle":"نيوكاسل","Nott'm Forest":"نوتنغهام فورست","Sunderland":"سندرلاند","Tottenham":"توتنهام",
+"Alavés":"ألافيس","Athletic Club":"أتلتيك بلباو","Atlético Madrid":"أتلتيكو مدريد","Barcelona":"برشلونة","Celta Vigo":"سيلتا فيغو","Deportivo":"ديبورتيفو لاكورونيا","Elche":"إلتشي","Espanyol":"إسبانيول","Getafe":"خيتافي","Levante":"ليفانتي","Málaga":"ملقة","Osasuna":"أوساسونا","Racing Santander":"راسينغ سانتاندير","Rayo Vallecano":"رايو فاييكانو","Real Betis":"ريال بيتيس","Real Madrid":"ريال مدريد","Real Sociedad":"ريال سوسيداد","Sevilla":"إشبيلية","Valencia":"فالنسيا","Villarreal":"فياريال",
+"Viking":"فايكينغ","Feyenoord":"فينورد","Sabah":"صباح","AEK Athens":"أيك أثينا","Galatasaray":"غلطة سراي","Roma":"روما","Sporting CP":"سبورتينغ لشبونة","Paris Saint-Germain":"باريس سان جيرمان","Bayern München":"بايرن ميونخ","Slavia Praha":"سلافيا براغ","Leipzig":"لايبزيغ","Napoli":"نابولي","Club Brugge":"كلوب بروج","Como":"كومو","Slovan Bratislava":"سلوفان براتيسلافا","Shakhtar Donetsk":"شاختار دونيتسك","Borussia Dortmund":"بوروسيا دورتموند","Inter":"إنتر ميلان","LASK":"لاسك لينتس","Fenerbahçe":"فنربخشة","Porto":"بورتو","Lens":"لانس","Bodø/Glimt":"بودو غليمت","PSV Eindhoven":"آيندهوفن","Stuttgart":"شتوتغارت","Lille":"ليل"};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let LANG=store.get("spl-lang")||((navigator.language||"").toLowerCase().startsWith("ar")?"ar":"en");
+if(!STR[LANG])LANG="en";
+const T=k=>STR[LANG][k];
+const LOC=()=>LANG==="ar"?"ar-IQ-u-nu-latn":undefined;
+const team=n=>LANG==="ar"&&TEAM_AR[n]?TEAM_AR[n]:n;
+const rdL=r=>{const x=/^MD (\d+)$/.exec(r||"");return x?T("md")(x[1]):(r||"")};
+function applyLang(){
+  const h=document.documentElement;h.lang=LANG;h.dir=LANG==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=T(el.dataset.i));
+  document.querySelectorAll("[data-ih]").forEach(el=>el.innerHTML=T(el.dataset.ih));
+  $("#nameIn").placeholder=T("namePh");$("#pinIn").placeholder=T("pinPh");document.title=T("title");
+  const b=$("#langBtn");b.textContent=LANG==="ar"?"English":"العربية";b.lang=LANG==="ar"?"en":"ar";
+  showWho();
+}
+
+/* ---------- server ---------- */
+const hdr=()=>{const h={"apikey":CFG.key,"Content-Type":"application/json"};if(/^eyJ/.test(CFG.key||""))h.Authorization="Bearer "+CFG.key;return h};
+async function rpc(fn,args){
+  const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:"POST",headers:hdr(),body:JSON.stringify(args||{})});
+  if(!r.ok)throw new Error("http "+r.status);
+  return r.json();
+}
+async function getMatches(){
+  const r=await fetch(`${CFG.url}/rest/v1/matches?select=*&order=ko.asc&limit=2000`,{headers:hdr()});
+  if(!r.ok)throw new Error("http "+r.status);
+  return (await r.json()).map(m=>({id:m.id,comp:m.comp,home:m.home,away:m.away,ko:Date.parse(m.ko),tbc:m.tbc,pd:m.pd,rd:m.rd,hs:m.home_score,as:m.away_score}));
+}
+
+/* ---------- state ---------- */
+const COMPC={PL:"#3d195b",LL:"#ff4b44",UCL:"#1f4fbf"};
+let token=store.get("spl-token"),meInfo=null,me=null,canEdit=false;
+let M=[],P={},mine={},tab="predict",comp=store.get("spl-comp")||"ALL",deferred=false,statusKey="",skew=0;
+const draft={};
+function setStatus(k){statusKey=k;$("#status").textContent=k?T(k):""}
+function setAuthMsg(k){$("#authMsg").textContent=k?T(k):""}
+
+const now=()=>Date.now()+skew;
+const sign=x=>x>0?1:x<0?-1:0;
+function pts(p,m){
+  if(m.hs==null||m.as==null)return null;
+  if(!p||p.h==null||p.a==null)return 0;
+  if(p.h===m.hs&&p.a===m.as)return 3;
+  return sign(p.h-p.a)===sign(m.hs-m.as)?1:0;
+}
+let horizon=10;
+const gDate=m=>m.tbc&&m.pd?new Date(m.pd+"T12:00:00").getTime():m.ko;
+const dayLbl=t=>new Date(t).toLocaleDateString(LOC(),{weekday:"short",day:"numeric",month:"short"});
+const timeLbl=t=>new Date(t).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit"});
+const whenH=m=>m.tbc?`${esc(rdL(m.rd))} · ${T("tbc")}`:`${m.rd?esc(rdL(m.rd))+" · ":""}${timeLbl(m.ko)}`;
+const lockH=m=>m.tbc?T("closeTbc")(dayLbl(m.ko),timeLbl(m.ko)):T("closeAt")(timeLbl(m.ko));
+const nameOf=id=>(P[id]&&P[id].nick)||T("player");
+const tagH=c=>`<span class="tag"><i style="background:${COMPC[c]||"#888"}"></i>${esc(T(c)||c)}</span>`;
+const inComp=m=>comp==="ALL"||m.comp===comp;
+const scoreH=(h,a)=>`<span class="sl"><span>${esc(h)}</span><span>–</span><span>${esc(a)}</span></span>`;
+let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+const myPick=id=>draft[id]||mine[id]||(P[me]&&P[me].p[id])||{};
+
+function showWho(){
+  const ok=!!meInfo;$("#authForm").hidden=ok;$("#who").hidden=!ok;
+  if(ok)$("#whoName").textContent=T("signedIn")(meInfo.name);
+  $("#manageTab").hidden=!canEdit;
+  $("#waBtn").href=waHref(INVITE_TXT);
+}
+
+function chips(){
+  $("#chips").hidden=tab==="manage";
+  $("#chips").innerHTML=["ALL","PL","LL","UCL"].map(k=>`<button data-c="${k}" aria-pressed="${comp===k}">${esc(k==="ALL"?T("all"):T(k))}</button>`).join("");
+}
+
+function render(force){
+  const a=document.activeElement;
+  if(!force&&tab==="predict"&&a&&a.closest&&a.closest("#view")&&a.tagName==="INPUT"){deferred=true;return}
+  if(tab==="manage"&&!force&&a&&a.closest&&a.closest("#view")&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){deferred=true;return}
+  deferred=false;chips();
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));
+  const v=$("#view");
+  if(tab==="predict")v.innerHTML=predictH();
+  else if(tab==="results")v.innerHTML=resultsH();
+  else if(tab==="table")v.innerHTML=tableH();
+  else v.innerHTML=manageH();
+}
+
+function picksH(m){
+  const ids=Object.keys(P);
+  if(!ids.length)return `<div class="picks note">${T("nobody")}</div>`;
+  const done=m.hs!=null;
+  ids.sort((x,y)=>(pts(P[y].p[m.id],m)??-1)-(pts(P[x].p[m.id],m)??-1)||(P[x].p[m.id]?0:1)-(P[y].p[m.id]?0:1));
+  return `<div class="picks">${ids.map(id=>{const p=P[id].p[m.id],s=pts(p,m);
+    const pick=p?scoreH(p.h,p.a):`<span class="note">${T("noPick")}</span>`;
+    return `<div class="pk ${id===me?"me-row":""}"><span>${esc(nameOf(id))}${id===me?T("you"):""}</span><span>${pick}${done?`<span class="pt p${s}">${s}</span>`:""}</span></div>`}).join("")}</div>`;
+}
+
+function predictH(){
+  const all=M.filter(m=>inComp(m)&&m.hs==null).sort((a,b)=>gDate(a)-gDate(b)||a.ko-b.ko);
+  if(!M.length)return `<p class="empty">${T("noFixtures")}</p>`;
+  if(!all.length)return `<p class="empty">${T("nothingLeft")}</p>`;
+  const lim=now()+horizon*864e5;
+  let list=all.filter(m=>gDate(m)<=lim||m.ko<=now());
+  if(!list.length)list=all.slice(0,10);
+  let out=(!meInfo?`<p class="note" style="margin:6px 0 0;font-weight:600">${T("joinFirst")}</p>`:"")+(tz?`<p class="note" style="margin:6px 0 0">${esc(T("tzNote")(tz))}</p>`:""),last="";
+  for(const m of list){
+    const d=dayLbl(gDate(m));if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}
+    const open=now()<m.ko;
+    const pk=myPick(m.id);
+    const H=esc(team(m.home)),A=esc(team(m.away));
+    if(open){
+      const dis=meInfo?"":"disabled";const has=pk.h!=null&&pk.a!=null;
+      out+=`<div class="card" data-m="${esc(m.id)}"><div class="meta">${tagH(m.comp)}<span>${whenH(m)}</span></div>
+      <div class="fx"><div class="tm h">${H}</div>
+      <div class="box"><input type="number" inputmode="numeric" min="0" max="20" aria-label="${esc(T("goals")(team(m.home)))}" data-s="h" value="${pk.h??""}" ${dis}><span>–</span><input type="number" inputmode="numeric" min="0" max="20" aria-label="${esc(T("goals")(team(m.away)))}" data-s="a" value="${pk.a??""}" ${dis}></div>
+      <div class="tm">${A}</div></div>
+      <div class="state ${has?"ok":""}">${has?T("saved"):esc(lockH(m))}</div></div>`;
+    }else{
+      out+=`<div class="card"><div class="meta">${tagH(m.comp)}<span>${m.tbc?T("locked2"):T("kickedOff")} · ${T("awaiting")}</span></div>
+      <div class="fx"><div class="tm h">${H}</div><div class="sc">${T("v")}</div><div class="tm">${A}</div></div>${picksH(m)}</div>`;
+    }
+  }
+  const more=all.length-list.length;
+  return out+(more>0?`<p><button class="btn ghost" data-more="1">${esc(T("more")(more))}</button></p>`:"")+`<p class="note">${T("predictNote")}</p>`;
+}
+
+function resultsH(){
+  const list=M.filter(m=>inComp(m)&&m.hs!=null).sort((a,b)=>gDate(b)-gDate(a));
+  if(!list.length)return `<p class="empty">${T("noResults")}</p>`;
+  let out="",last="";
+  for(const m of list){
+    const d=dayLbl(gDate(m));if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}
+    out+=`<div class="card"><div class="meta">${tagH(m.comp)}<span>${m.rd?esc(rdL(m.rd))+" · ":""}${T("ft")}</span></div>
+    <div class="fx"><div class="tm h">${esc(team(m.home))}</div><div class="sc"><span>${esc(m.hs)}</span><span>–</span><span>${esc(m.as)}</span></div><div class="tm">${esc(team(m.away))}</div></div>${picksH(m)}</div>`;
+  }
+  return out;
+}
+
+function standings(){
+  const rows={};
+  for(const id of Object.keys(P))rows[id]={id,pts:0,ex:0,res:0,n:0};
+  for(const m of M){if(!inComp(m)||m.hs==null)continue;
+    for(const id of Object.keys(P)){const p=P[id].p[m.id];const s=pts(p,m);if(s==null)continue;
+      const r=rows[id];if(p)r.n++;r.pts+=s;if(s===3)r.ex++;if(s===1)r.res++}}
+  return Object.values(rows).sort((a,b)=>b.pts-a.pts||b.ex-a.ex||a.n-b.n);
+}
+function tableText(r){
+  let rank=0,prev=null;const lines=r.map((x,i)=>{const k=x.pts+"/"+x.ex;if(k!==prev){rank=i+1;prev=k}return `${rank}. ${nameOf(x.id)} — ${x.pts} ${T("ptsW")} (${x.ex} ${T("exactW")})`});
+  const c=comp==="ALL"?"":` (${T(comp)})`;
+  return `🏆 ${T("tableTitle")}${c}\n`+lines.join("\n")+`\n\n${APP_URL}`;
+}
+function tableH(){
+  const r=standings();
+  if(!r.length||!M.some(m=>m.hs!=null))return `<p class="empty">${T("tableEmpty")}</p>`;
+  let rank=0,prev=null;
+  return `<table><thead><tr>${T("th").map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${r.map((x,i)=>{
+    const key=x.pts+"/"+x.ex;if(key!==prev){rank=i+1;prev=key}
+    return `<tr class="${rank===1&&x.pts>0?"lead":""} ${x.id===me?"me-row":""}"><td>${rank}</td><td>${esc(nameOf(x.id))}${x.id===me?T("you"):""}</td><td class="num">${x.pts}</td><td>${x.ex}</td><td>${x.res}</td><td>${x.n}</td></tr>`}).join("")}</tbody></table>
+  <div class="share"><a class="btn wa" href="${esc(waHref(tableText(r)))}" target="_blank" rel="noopener">${T("waTable")}</a></div>
+  <p class="note">${T("tableNote")}</p>`;
+}
+
+const pad=n=>String(n).padStart(2,"0");
+const localDT=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function manageH(){
+  if(!canEdit)return `<p class="empty">${T("onlyOrg")}</p>`;
+  const opts=["PL","LL","UCL"].map(k=>`<option value="${k}">${esc(T(k))}</option>`).join("");
+  const t=now();
+  const need=M.filter(m=>m.hs==null&&m.ko<=t).sort((a,b)=>gDate(a)-gDate(b));
+  const soon=M.filter(m=>m.hs==null&&m.ko>t&&gDate(m)<=t+14*864e5).sort((a,b)=>gDate(a)-gDate(b));
+  const fin=M.filter(m=>m.hs!=null).sort((a,b)=>gDate(b)-gDate(a)).slice(0,30);
+  const later=M.filter(m=>m.hs==null&&m.ko>t).length-soon.length;
+  const rowH=(m,ko)=>`<div class="card mrow" data-m="${esc(m.id)}">
+    <div><div class="meta" style="margin:0 0 4px">${tagH(m.comp)}<span>${esc(dayLbl(gDate(m)))} · ${whenH(m)}</span></div><div class="tm">${esc(team(m.home))} ${T("v")} ${esc(team(m.away))}</div>
+    ${ko?`<label class="note" style="display:flex;gap:6px;align-items:center;margin-top:6px">${T("setKo")} <input type="datetime-local" data-ko="1" value="${localDT(m.ko)}" style="min-height:40px;font-size:15px"><button class="btn ghost" data-act="ko" type="button">${T("save")}</button></label>`:""}</div>
+    <div class="acts"><span class="box"><input type="number" inputmode="numeric" min="0" max="30" data-r="h" aria-label="${esc(T("finalGoals")(team(m.home)))}" value="${m.hs??""}"><span>–</span><input type="number" inputmode="numeric" min="0" max="30" data-r="a" aria-label="${esc(T("finalGoals")(team(m.away)))}" value="${m.as??""}"></span>
+    <button class="btn" data-act="res">${T("save")}</button><button class="btn del" data-act="del">${T("del")}</button></div></div>`;
+  const sec=(h,l,e,ko)=>`<h2>${h}</h2>`+(l.length?l.map(m=>rowH(m,ko)).join(""):`<p class="note">${e}</p>`);
+  const pl=Object.keys(P).filter(id=>id!==me);
+  return `<div class="share"><a class="btn wa" href="${esc(waHref(INVITE_TXT))}" target="_blank" rel="noopener">${T("waInvite")}</a><button class="btn ghost" type="button" data-copy="1">${T("copyLink")}</button><span id="copyMsg" class="note"></span></div>
+  ${sec(T("needRes"),need,T("caught"),false)}
+  ${sec(T("next2"),soon,T("nothingSch"),true)}
+  <p class="note">${esc(T("laterN")(later))}</p>
+  <h2>${T("addMatch")}</h2>
+  <form id="addOne" class="form card">
+    <label>${T("comp")}<select name="comp">${opts}</select></label>
+    <label>${T("koDate")}<input name="d" type="date" required></label>
+    <label>${T("home")}<input name="home" required maxlength="40"></label>
+    <label>${T("away")}<input name="away" required maxlength="40"></label>
+    <label>${T("koTime")}<input name="t" type="time" required value="15:00"></label>
+    <div class="full"><button class="btn">${T("add")}</button> <span id="addMsg" class="note"></span></div>
+  </form>
+  <h2>${T("pasteSev")}</h2>
+  <form id="addMany" class="card">
+    <p class="note" style="margin-top:0">${T("pasteHelp")}<br><span dir="ltr">PL 2026-12-13 15:00 Arsenal v Everton</span></p>
+    <textarea name="txt" dir="ltr" aria-label="${esc(T("pasteSev"))}"></textarea>
+    <div style="margin-top:8px"><button class="btn">${T("addAll")}</button> <span id="manyMsg" class="note"></span></div>
+  </form>
+  ${sec(T("recent"),fin,T("noneYet"),false)}
+  <h2>${T("players")}</h2>
+  ${pl.length?pl.map(id=>`<div class="card mrow" data-p="${esc(nameOf(id))}"><div class="tm">${esc(nameOf(id))}</div><div class="acts"><input type="password" inputmode="numeric" maxlength="4" placeholder="${esc(T("newPin"))}" data-pin="1" style="width:150px;min-height:44px;font-size:16px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"><button class="btn ghost" data-act="pin" type="button">${T("resetPin")}</button><button class="btn del" data-act="rm" type="button">${T("remove")}</button></div></div>`).join(""):`<p class="note">—</p>`}
+  <p class="note" id="plMsg"></p>`;
+}
+
+/* ---------- loading ---------- */
+let loading=false;
+async function refresh(){
+  if(loading||!CFG.url||!CFG.key)return;loading=true;
+  try{
+    const [ms,b,mp]=await Promise.all([getMatches(),rpc("board"),token?rpc("my_picks",{p_token:token}):Promise.resolve([])]);
+    if(b&&b.now)skew=Date.parse(b.now)-Date.now();
+    M=ms;const np={};
+    for(const p of b.players)np[p.id]={nick:p.name,p:{}};
+    for(const k of b.picks)if(np[k.p])np[k.p].p[k.m]={h:k.h,a:k.a};
+    mine={};for(const k of mp||[])mine[k.match_id]={h:k.h,a:k.a};
+    if(me&&np[me])for(const id in mine)if(!np[me].p[id])np[me].p[id]=mine[id];
+    P=np;if(statusKey==="netErr")setStatus("");
+    render();
+  }catch(e){setStatus("netErr")}
+  loading=false;
+}
+async function loadMe(){
+  meInfo=null;me=null;canEdit=false;
+  if(token){try{const r=await rpc("me",{p_token:token});if(r&&!r.error){meInfo=r;me=r.id;canEdit=!!r.is_admin}else if(r&&r.error==="auth"){token=null;store.set("spl-token",null)}}catch(e){setStatus("netErr")}}
+  showWho();
+}
+
+/* ---------- sign in ---------- */
+async function auth(fn){
+  const name=$("#nameIn").value.trim(),pin=$("#pinIn").value.trim();
+  if(!name||!/^\d{4}$/.test(pin)){setAuthMsg("needBoth");return}
+  try{const r=await rpc(fn,{p_name:name,p_pin:pin});
+    if(r.error){setAuthMsg(STR.en[r.error]?r.error:"bad_login");return}
+    token=r.token;store.set("spl-token",token);setAuthMsg("");$("#pinIn").value="";
+    await loadMe();await refresh();render(true);
+  }catch(e){setAuthMsg("netErr")}
+}
+$("#authForm").addEventListener("submit",e=>{e.preventDefault();auth("register")});
+$("#loginBtn").addEventListener("click",()=>auth("login"));
+$("#logoutBtn").addEventListener("click",()=>{token=null;store.set("spl-token",null);meInfo=null;me=null;canEdit=false;mine={};showWho();if(tab==="manage")tab="predict";refresh();render(true)});
+
+/* ---------- saving picks ---------- */
+const timers={};
+function setState(id,txt,cls){const el=document.querySelector(`.card[data-m="${CSS.escape(id)}"] .state`);if(el){el.textContent=txt;el.className="state "+cls}}
+async function savePick(id){
+  const d=draft[id];if(!d)return;
+  try{const r=await rpc("save_pick",{p_token:token,p_match:id,p_h:d.h,p_a:d.a});
+    if(r.ok){mine[id]={h:d.h,a:d.a};if(draft[id]===d)delete draft[id];setState(id,T("saved"),"ok")}
+    else if(r.error==="locked"){delete draft[id];setState(id,T("kicked"),"")}
+    else setState(id,T("cantSave"),"");
+  }catch(e){setState(id,T("cantSave"),"")}
+}
+$("#view").addEventListener("input",e=>{
+  const inp=e.target;const card=inp.closest(".card[data-m]");if(!card||!inp.dataset.s||!meInfo)return;
+  const id=card.dataset.m;const m=M.find(x=>x.id===id);if(!m)return;
+  const [h,a]=[...card.querySelectorAll("input[data-s]")].map(i=>i.value===""?null:Math.max(0,Math.min(20,parseInt(i.value,10))));
+  if(now()>=m.ko){setState(id,T("kicked"),"");return}
+  if(h==null||a==null||isNaN(h)||isNaN(a)){setState(id,T("both"),"");return}
+  draft[id]={h,a};setState(id,T("saving"),"");
+  clearTimeout(timers[id]);timers[id]=setTimeout(()=>savePick(id),600);
+});
+$("#view").addEventListener("focusout",()=>setTimeout(()=>{if(deferred)render()},50));
+
+/* ---------- tabs, filters, language ---------- */
+document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;try{history.replaceState(null,"","#"+tab)}catch(x){}render(true)});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;comp=b.dataset.c;store.set("spl-comp",comp);render(true)});
+$("#langBtn").addEventListener("click",()=>{LANG=LANG==="ar"?"en":"ar";store.set("spl-lang",LANG);applyLang();setStatus(statusKey);render(true)});
+const h0=location.hash.slice(1);if(["predict","results","table","manage"].includes(h0))tab=h0;
+
+/* ---------- organiser ---------- */
+function parseKo(d,t){const [y,mo,da]=d.split("-").map(Number);const [hh,mm]=t.split(":").map(Number);return new Date(y,mo-1,da,hh,mm)}
+const addMatch=o=>rpc("admin_add_match",{p_token:token,p_comp:o.comp,p_home:o.home,p_away:o.away,p_ko:o.ko.toISOString()});
+$("#view").addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==="addOne"){
+    const fd=new FormData(f);const msg=$("#addMsg");
+    try{const r=await addMatch({comp:fd.get("comp"),home:fd.get("home").trim(),away:fd.get("away").trim(),ko:parseKo(fd.get("d"),fd.get("t"))});
+      if(r.error)throw new Error(r.error);msg.textContent=T("added");f.home.value="";f.away.value="";refresh()}catch(x){msg.textContent=T("cantAdd")+x.message}
+  }
+  if(f.id==="addMany"){
+    const msg=$("#manyMsg");const lines=f.txt.value.split("\n").map(s=>s.trim()).filter(Boolean);
+    const re=/^(PL|LL|UCL)\s+(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})\s+(.+?)\s+(?:v|vs\.?|-)\s+(.+)$/i;
+    let ok=0,bad=[];
+    for(const l of lines){const x=l.match(re);if(!x){bad.push(l);continue}
+      try{const r=await addMatch({comp:x[1].toUpperCase(),ko:parseKo(x[2],x[3]),home:x[4].trim(),away:x[5].trim()});if(r.error)throw 0;ok++}catch(err){bad.push(l)}}
+    f.txt.value=bad.join("\n");msg.textContent=T("addedN")(ok,bad.length);refresh();
+  }
+});
+$("#view").addEventListener("click",async e=>{
+  if(e.target.closest("[data-more]")){horizon+=14;render(true);return}
+  if(e.target.closest("[data-copy]")){const m=$("#copyMsg");try{await navigator.clipboard.writeText(APP_URL);m.textContent=T("copied")}catch(x){m.textContent=T("copyFail")+APP_URL}return}
+  const b=e.target.closest("button[data-act]");if(!b)return;
+  const pr=b.closest("[data-p]");
+  if(pr){const name=pr.dataset.p,msg=$("#plMsg");
+    if(b.dataset.act==="pin"){const pin=pr.querySelector("[data-pin]").value.trim();
+      const r=await rpc("admin_reset_pin",{p_token:token,p_name:name,p_pin:pin}).catch(()=>({error:"net"}));
+      msg.textContent=r.ok?T("pinReset")(name):T("bad_pin")}
+    else if(b.dataset.act==="rm"){
+      if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=T("sure");setTimeout(()=>{b.dataset.sure="";b.textContent=T("remove")},3000);return}
+      const r=await rpc("admin_remove_player",{p_token:token,p_name:name}).catch(()=>({error:"net"}));
+      msg.textContent=r.ok?T("removed")(name):T("failed");refresh()}
+    return}
+  const row=b.closest("[data-m]");if(!row)return;const id=row.dataset.m;
+  if(b.dataset.act==="res"){
+    const v=[...row.querySelectorAll("input[data-r]")].map(i=>i.value===""?null:parseInt(i.value,10));
+    if(v.some(x=>x!=null&&isNaN(x))||(v[0]==null)!==(v[1]==null)){b.textContent=T("bothS");return}
+    b.disabled=true;const r=await rpc("admin_set_result",{p_token:token,p_match:id,p_hs:v[0],p_as:v[1]}).catch(()=>({error:"net"}));
+    b.textContent=r.ok?T("saved"):T("failed");b.disabled=false;if(r.ok)refresh();
+  }else if(b.dataset.act==="ko"){
+    const val=row.querySelector("[data-ko]").value;if(!val)return;
+    const r=await rpc("admin_set_kickoff",{p_token:token,p_match:id,p_ko:new Date(val).toISOString(),p_tbc:false}).catch(()=>({error:"net"}));
+    b.textContent=r.ok?T("koSaved"):T("failed");if(r.ok)refresh();
+  }else if(b.dataset.act==="del"){
+    if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent=T("sure");setTimeout(()=>{b.dataset.sure="";b.textContent=T("del")},3000);return}
+    const r=await rpc("admin_delete_match",{p_token:token,p_match:id}).catch(()=>({error:"net"}));
+    if(r.ok)refresh();else b.textContent=T("failed");
+  }
+});
+
+/* ---------- boot ---------- */
+applyLang();render(true);
+if(!CFG.url||!CFG.key){setStatus("setup")}
+else{
+  loadMe().then(refresh);
+  setInterval(()=>{if(document.visibilityState==="visible")refresh()},30000);
+  setInterval(()=>{if(tab==="predict"&&M.some(m=>m.hs==null&&m.ko<=now()&&m.ko>now()-31e3))render()},15000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
+}
+}
+</script>
+</body>
+</html>
