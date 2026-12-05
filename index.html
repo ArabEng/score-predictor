@@ -121,6 +121,14 @@ h2{font-size:22px;margin:22px 0 8px;font-weight:600;line-height:1.1}
 .potw{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--y)}
 .potw .big{font-size:30px;line-height:1}
 .potw .av{width:44px;height:44px;font-size:18px}
+details.gw{margin-top:14px}
+summary.gwS{list-style:none;cursor:pointer;padding:10px 0 8px;border-bottom:2px solid var(--line);margin-bottom:6px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center}
+summary.gwS::-webkit-details-marker{display:none}
+summary.gwS::before{content:"▸";grid-row:1/3;font-size:18px;color:var(--mut);transition:transform .15s}
+details[open]>summary.gwS::before{transform:rotate(90deg)}
+.gwT{font:600 22px/1.15 "Barlow Condensed",Barlow,Cairo,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gwM{font-size:14px;color:var(--mut)}
+.gwM b{color:var(--ink);font-weight:600}
 details.card summary{cursor:pointer;font-weight:600;min-height:32px}
 details.card li{margin:4px 0}
 .empty{color:var(--mut);padding:24px 0}
@@ -172,7 +180,7 @@ Open the link, pick a name and a 4-digit PIN, and start predicting: ${APP_URL}
 /* ---------- language ---------- */
 const STR={
 en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions League — <b>3 pts</b> exact score, <b>1 pt</b> right result, <b>🃏 joker</b> doubles, <b>⚡ +1</b> upset bonus",
- namePh:"Your name",toLogin:"Already joined? Log in",jokerOn:"🃏 Joker played — double points",jokerOff:"🃏 Play joker (×2)",jk_no_pick:"Save a score first, then play your joker.",jk_joker_used:"Your joker for this matchweek is already in play.",jk_locked:"This match has kicked off",
+ namePh:"Your name",toLogin:"Already joined? Log in",mdFull:n=>"Matchweek "+n,picked:(a,b)=>`${a}/${b} predicted`,jkIn:t=>`🃏 joker on ${t}`,jkNone:"🃏 joker not played yet",moreGW:n=>`Show more gameweeks (${n} more to come)`,yourPts:n=>`your points: ${n}`,jokerOn:"🃏 Joker played — double points",jokerOff:"🃏 Play joker (×2)",jk_no_pick:"Save a score first, then play your joker.",jk_joker_used:"Your joker for this matchweek is already in play.",jk_locked:"This match has kicked off",
  potwT:"Player of the week",wc:d=>`week of ${d}`,soFar:"so far",streakT:n=>`${n} correct results in a row`,
  potwMsg:(n,p,d)=>`👑 Player of the week (week of ${d}): ${n} with ${p} pts!`,howT:"How points & badges work",
  howPts:["Exact score: 3 points. Right result (win, draw or loss) but wrong score: 1 point. Otherwise 0.","⚡ Upset bonus: +1 when you got the result right and fewer than a third of the players who predicted that match did.","🃏 Joker: one per matchweek in each competition. It doubles that match’s points, bonus included. Nobody sees it until kick-off; you can move it until the jokered match starts.","👑 Player of the week: most points from Monday to Sunday (UK time), all competitions. 🔥 next to a name = current run of correct results."],
@@ -204,7 +212,7 @@ en:{title:"Score Predictor League",rule:"Premier League · LaLiga · Champions L
  waTable:"Share table on WhatsApp",waInvite:"Invite friends on WhatsApp",copyLink:"Copy app link",copied:"Link copied",copyFail:"Couldn’t copy — the link is ",
  tableTitle:"Score Predictor League — table",ptsW:"pts",exactW:"exact",waShort:"Invite on WhatsApp"},
 ar:{title:"دوري توقعات النتائج",rule:"الدوري الإنجليزي · الدوري الإسباني · دوري أبطال أوروبا — <b>3 نقاط</b> للنتيجة الصحيحة تماماً، <b>نقطة واحدة</b> لتوقع الفائز أو التعادل، <b>🃏 الجوكر</b> يضاعف النقاط، <b>⚡ +1</b> مكافأة المفاجأة",
- namePh:"اسمك",toLogin:"انضممت من قبل؟ سجّل الدخول",jokerOn:"🃏 تم لعب الجوكر — نقاط مضاعفة",jokerOff:"🃏 العب الجوكر (×2)",jk_no_pick:"احفظ النتيجة أولاً ثم العب الجوكر.",jk_joker_used:"جوكر هذه الجولة مستخدم في مباراة بدأت.",jk_locked:"بدأت المباراة",
+ namePh:"اسمك",toLogin:"انضممت من قبل؟ سجّل الدخول",mdFull:n=>"الجولة "+n,picked:(a,b)=>`توقعت ${a} من ${b}`,jkIn:t=>`🃏 الجوكر على ${t}`,jkNone:"🃏 لم تلعب الجوكر بعد",moreGW:n=>`عرض جولات أكثر (${n} قادمة)`,yourPts:n=>`نقاطك: ${n}`,jokerOn:"🃏 تم لعب الجوكر — نقاط مضاعفة",jokerOff:"🃏 العب الجوكر (×2)",jk_no_pick:"احفظ النتيجة أولاً ثم العب الجوكر.",jk_joker_used:"جوكر هذه الجولة مستخدم في مباراة بدأت.",jk_locked:"بدأت المباراة",
  potwT:"لاعب الأسبوع",wc:d=>`أسبوع ${d}`,soFar:"حتى الآن",streakT:n=>`${n} نتائج صحيحة متتالية`,
  potwMsg:(n,p,d)=>`👑 لاعب الأسبوع (أسبوع ${d}): ${n} برصيد ${p} نقطة!`,howT:"كيف تُحسب النقاط والأوسمة",
  howPts:["النتيجة الصحيحة تماماً: 3 نقاط. الفائز أو التعادل صحيح مع نتيجة خاطئة: نقطة واحدة. غير ذلك 0.","⚡ مكافأة المفاجأة: +1 إذا توقعت النتيجة صحيحاً وتوقعها صحيحاً أقل من ثلث من توقعوا هذه المباراة.","🃏 الجوكر: واحد لكل جولة في كل بطولة. يضاعف نقاط المباراة مع المكافأة. لا يراه أحد قبل انطلاق المباراة، ويمكنك نقله حتى تبدأ المباراة التي عليها الجوكر.","👑 لاعب الأسبوع: أكثر نقاط من الاثنين إلى الأحد (بتوقيت بريطانيا) في كل البطولات. 🔥 بجانب الاسم = سلسلة النتائج الصحيحة الحالية."],
@@ -372,46 +380,63 @@ function picksH(m){
     return `<div class="pk ${id===me?"me-row":""}">${whoH(id)}<span>${pick}${chip}</span></div>`}).join("")}</div>`;
 }
 
-function predictH(){
-  const all=M.filter(m=>inComp(m)&&m.hs==null).sort((a,b)=>gDate(a)-gDate(b)||a.ko-b.ko);
-  if(!M.length)return `<p class="empty">${T("noFixtures")}</p>`;
-  if(!all.length)return `<p class="empty">${T("nothingLeft")}</p>`;
-  const lim=now()+horizon*864e5;
-  let list=all.filter(m=>gDate(m)<=lim||m.ko<=now());
-  if(!list.length)list=all.slice(0,10);
-  let out=(!meInfo?`<p class="note" style="margin:6px 0 0;font-weight:600">${T("joinFirst")}</p>`:"")+(tz?`<p class="note" style="margin:6px 0 0">${esc(T("tzNote")(tz))}</p>`:""),last="";
-  for(const m of list){
-    const d=dayLbl(gDate(m));if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}
-    const open=now()<m.ko;
-    const pk=myPick(m.id);
-    const H=esc(team(m.home)),A=esc(team(m.away));
-    if(open){
-      const dis=meInfo?"":"disabled";const has=pk.h!=null&&pk.a!=null;
-      out+=`<div class="card" data-m="${esc(m.id)}"><div class="meta">${tagH(m.comp)}<span>${whenH(m)}</span></div>
+/* ---------- gameweek sections ---------- */
+const closedGW=new Set((store.get("spl-gw-closed")||"").split(",").filter(Boolean));
+function groupRounds(list){const G=new Map();for(const m of list){const k=roundKey(m);if(!G.has(k))G.set(k,{k,comp:m.comp,rd:m.rd,ms:[]});G.get(k).ms.push(m)}
+  for(const g of G.values()){g.ms.sort((x,y)=>gDate(x)-gDate(y)||x.ko-y.ko);g.first=gDate(g.ms[0]);g.last=gDate(g.ms[g.ms.length-1])}return [...G.values()]}
+const gwTitle=g=>{const x=/^MD (\d+)$/.exec(g.rd||"");return x?T("mdFull")(x[1]):(g.rd||T("wc")(wkLbl(weekStart(g.ms[0].ko))))};
+const rangeLbl=g=>{const a=dayLbl(g.first),b=dayLbl(g.last);return a===b?a:a+" – "+b};
+function cardsH(ms,mode){let out="",last="";
+  for(const m of ms){const d=dayLbl(gDate(m));if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}out+=mode==="res"?resCardH(m):predCardH(m)}
+  return out}
+function gwH(g,meta,mode){const open=!closedGW.has(mode+g.k);
+  return `<details class="gw" data-gw="${esc(mode+g.k)}" ${open?"open":""}><summary class="gwS"><span class="gwT">${tagH(g.comp)}<span>${esc(gwTitle(g))}</span></span><span class="gwM">${meta}</span></summary>${cardsH(g.ms,mode)}</details>`}
+function predCardH(m){
+  const open=now()<m.ko,pk=myPick(m.id),H=esc(team(m.home)),A=esc(team(m.away));
+  if(open){
+    const dis=meInfo?"":"disabled";const has=pk.h!=null&&pk.a!=null;
+    return `<div class="card" data-m="${esc(m.id)}"><div class="meta">${tagH(m.comp)}<span>${whenH(m)}</span></div>
       <div class="fx"><div class="tm h">${H}</div>
       <div class="box"><input type="number" inputmode="numeric" min="0" max="20" aria-label="${esc(T("goals")(team(m.home)))}" data-s="h" value="${pk.h??""}" ${dis}><span>–</span><input type="number" inputmode="numeric" min="0" max="20" aria-label="${esc(T("goals")(team(m.away)))}" data-s="a" value="${pk.a??""}" ${dis}></div>
       <div class="tm">${A}</div></div>
       <div class="state ${has?"ok":""}">${has?T("saved"):esc(lockH(m))}</div>
       ${meInfo?`<button class="jk ${pk.j?"on":""}" type="button" data-jk="1" aria-pressed="${!!pk.j}" ${has?"":"disabled"}>${pk.j?T("jokerOn"):T("jokerOff")}</button>`:""}</div>`;
-    }else{
-      out+=`<div class="card"><div class="meta">${tagH(m.comp)}<span>${m.tbc?T("locked2"):T("kickedOff")} · ${T("awaiting")}</span></div>
-      <div class="fx"><div class="tm h">${H}</div><div class="sc">${T("v")}</div><div class="tm">${A}</div></div>${picksH(m)}</div>`;
-    }
   }
-  const more=all.length-list.length;
-  return out+(more>0?`<p><button class="btn ghost" data-more="1">${esc(T("more")(more))}</button></p>`:"")+`<p class="note">${T("predictNote")}</p>`;
+  return `<div class="card"><div class="meta">${tagH(m.comp)}<span>${m.tbc?T("locked2"):T("kickedOff")} · ${T("awaiting")}</span></div>
+      <div class="fx"><div class="tm h">${H}</div><div class="sc">${T("v")}</div><div class="tm">${A}</div></div>${picksH(m)}</div>`;
+}
+function resCardH(m){
+  return `<div class="card"><div class="meta">${tagH(m.comp)}<span>${T("ft")}</span></div>
+    <div class="fx"><div class="tm h">${esc(team(m.home))}</div><div class="sc"><span>${esc(m.hs)}</span><span>–</span><span>${esc(m.as)}</span></div><div class="tm">${esc(team(m.away))}</div></div>${picksH(m)}</div>`;
+}
+
+function predictH(){
+  const all=M.filter(m=>inComp(m)&&m.hs==null);
+  if(!M.length)return `<p class="empty">${T("noFixtures")}</p>`;
+  if(!all.length)return `<p class="empty">${T("nothingLeft")}</p>`;
+  const lim=now()+horizon*864e5;
+  const G=groupRounds(all).sort((x,y)=>x.first-y.first||(x.comp>y.comp?1:-1));
+  let show=G.filter(g=>g.first<=lim||g.ms.some(m=>m.ko<=now()));
+  if(!show.length)show=G.slice(0,2);
+  let out=(!meInfo?`<p class="note" style="margin:6px 0 0;font-weight:600">${T("joinFirst")}</p>`:"")+(tz?`<p class="note" style="margin:6px 0 0">${esc(T("tzNote")(tz))}</p>`:"");
+  for(const g of show){
+    const n=g.ms.length,picked=g.ms.filter(m=>{const p=myPick(m.id);return p.h!=null&&p.a!=null}).length;
+    const jm=M.find(m=>roundKey(m)===g.k&&myPick(m.id).j);
+    const meta=[esc(rangeLbl(g)),meInfo?`<b>${esc(T("picked")(picked,n))}</b>`:"",meInfo&&g.ms.some(m=>now()<m.ko)||jm?esc(jm?T("jkIn")(team(jm.home)+" v "+team(jm.away)):T("jkNone")):""].filter(Boolean).join(" · ");
+    out+=gwH(g,meta,"p");
+  }
+  const more=G.length-show.length;
+  return out+(more>0?`<p><button class="btn ghost" data-more="1">${esc(T("moreGW")(more))}</button></p>`:"")+`<p class="note">${T("predictNote")}</p>`;
 }
 
 function resultsH(){
-  const list=M.filter(m=>inComp(m)&&m.hs!=null).sort((a,b)=>gDate(b)-gDate(a));
+  const list=M.filter(m=>inComp(m)&&m.hs!=null);
   if(!list.length)return `<p class="empty">${T("noResults")}</p>`;
-  let out="",last="";
-  for(const m of list){
-    const d=dayLbl(gDate(m));if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}
-    out+=`<div class="card"><div class="meta">${tagH(m.comp)}<span>${m.rd?esc(rdL(m.rd))+" · ":""}${T("ft")}</span></div>
-    <div class="fx"><div class="tm h">${esc(team(m.home))}</div><div class="sc"><span>${esc(m.hs)}</span><span>–</span><span>${esc(m.as)}</span></div><div class="tm">${esc(team(m.away))}</div></div>${picksH(m)}</div>`;
-  }
-  return out;
+  const G=groupRounds(list).sort((x,y)=>y.last-x.last);
+  return G.map(g=>{
+    const mine=meInfo&&P[me]?g.ms.reduce((t,m)=>t+score(P[me].p[m.id],m).t,0):null;
+    const meta=[esc(rangeLbl(g)),mine!=null?`<b>${esc(T("yourPts")(mine))}</b>`:""].filter(Boolean).join(" · ");
+    return gwH(g,meta,"r")}).join("");
 }
 
 function standings(){
@@ -565,6 +590,7 @@ $("#view").addEventListener("input",e=>{
   draft[id]={h,a};setState(id,T("saving"),"");const jb=card.querySelector("[data-jk]");if(jb)jb.disabled=false;
   clearTimeout(timers[id]);timers[id]=setTimeout(()=>savePick(id),600);
 });
+$("#view").addEventListener("toggle",e=>{const d=e.target;if(!d.matches||!d.matches("details.gw"))return;const k=d.dataset.gw;if(d.open)closedGW.delete(k);else closedGW.add(k);store.set("spl-gw-closed",[...closedGW].slice(-60).join(","))},true);
 $("#view").addEventListener("focusout",()=>setTimeout(()=>{if(deferred)render()},50));
 
 /* ---------- tabs, filters, language ---------- */
