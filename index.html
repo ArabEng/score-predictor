@@ -98,6 +98,8 @@ h2{font-size:22px;margin:22px 0 8px;font-weight:600;line-height:1.1}
 .fx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center}
 .tm{font-weight:600;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .tm.h{text-align:end}
+.tm{display:flex;align-items:center;gap:8px}.tm.h{justify-content:flex-end}.tm>span{min-width:0}
+.cr{width:26px;height:26px;object-fit:contain;flex:none}
 .box{display:flex;gap:6px;align-items:center}
 .box input{width:52px;height:52px;text-align:center;font:800 28px "Barlow Condensed",sans-serif;border:2px solid var(--line);border-radius:10px;background:var(--bg);-moz-appearance:textfield}
 .box input::-webkit-inner-spin-button{-webkit-appearance:none}
@@ -161,7 +163,7 @@ textarea{min-height:120px;resize:vertical;width:100%}
 .mrow .acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mrow .box input{width:46px;height:44px;font-size:22px}
 .note{font-size:14px;color:var(--mut)}
-@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.mrow .acts{justify-content:flex-start}.tm{font-size:15px}.box input{width:46px;height:48px}.sc{min-width:70px;font-size:26px}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.mrow{grid-template-columns:minmax(0,1fr)}.mrow .acts{justify-content:flex-start}.tm{font-size:15px}.cr{width:22px;height:22px}.box input{width:46px;height:48px}.sc{min-width:70px;font-size:26px}}
 </style>
 
 <script>
@@ -253,6 +255,9 @@ if(!STR[LANG])LANG="en";
 const T=k=>STR[LANG][k];
 const LOC=()=>LANG==="ar"?"ar-IQ-u-nu-latn":undefined;
 const team=n=>LANG==="ar"&&TEAM_AR[n]?TEAM_AR[n]:n;
+let CREST={},crestsLoaded=false;
+const crH=n=>{const u=CREST[n];return u&&/^https:\/\//.test(u)?`<img class="cr" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""};
+const tmH=(n,home)=>home?`<span>${esc(team(n))}</span>${crH(n)}`:`${crH(n)}<span>${esc(team(n))}</span>`;
 const KO_AR={"Play-off":"الملحق","Round of 16":"دور الـ16","Quarter-final":"ربع النهائي","Semi-final":"نصف النهائي","Final":"النهائي"};
 const rdL=r=>{const x=/^MD (\d+)$/.exec(r||"");if(x)return T("md")(x[1]);
   if(LANG==="ar"&&r){const y=/^(.+?)(?: · leg (\d))?$/.exec(r);if(y&&KO_AR[y[1]])return KO_AR[y[1]]+(y[2]?" · "+(y[2]==="1"?"ذهاب":"إياب"):"")}return r||""};
@@ -394,7 +399,7 @@ function cardsH(ms,mode){let out="",last="";
 function gwH(g,meta,mode){const open=!closedGW.has(mode+g.k);
   return `<details class="gw" data-gw="${esc(mode+g.k)}" ${open?"open":""}><summary class="gwS"><span class="gwT">${tagH(g.comp)}<span>${esc(gwTitle(g))}</span></span><span class="gwM">${meta}</span></summary>${cardsH(g.ms,mode)}</details>`}
 function predCardH(m){
-  const open=now()<m.ko,pk=myPick(m.id),H=esc(team(m.home)),A=esc(team(m.away));
+  const open=now()<m.ko,pk=myPick(m.id),H=tmH(m.home,1),A=tmH(m.away,0);
   if(open){
     const dis=meInfo?"":"disabled";const has=pk.h!=null&&pk.a!=null;
     return `<div class="card" data-m="${esc(m.id)}"><div class="meta">${tagH(m.comp)}<span>${whenH(m)}</span></div>
@@ -409,7 +414,7 @@ function predCardH(m){
 }
 function resCardH(m){
   return `<div class="card"><div class="meta">${tagH(m.comp)}<span>${T("ft")}</span></div>
-    <div class="fx"><div class="tm h">${esc(team(m.home))}</div><div class="sc"><span>${esc(m.hs)}</span><span>–</span><span>${esc(m.as)}</span></div><div class="tm">${esc(team(m.away))}</div></div>${picksH(m)}</div>`;
+    <div class="fx"><div class="tm h">${tmH(m.home,1)}</div><div class="sc"><span>${esc(m.hs)}</span><span>–</span><span>${esc(m.as)}</span></div><div class="tm">${tmH(m.away,0)}</div></div>${picksH(m)}</div>`;
 }
 
 function predictH(){
@@ -539,6 +544,7 @@ async function refresh(){
   if(loading||!CFG.url||!CFG.key)return;loading=true;
   try{
     const [ms,b,mp]=await Promise.all([getMatches(),rpc("board"),token?rpc("my_picks",{p_token:token}):Promise.resolve([])]);
+    if(!crestsLoaded){crestsLoaded=true;rpc("crests").then(c=>{if(c&&typeof c==="object"){CREST=c;render()}}).catch(()=>{crestsLoaded=false})}
     if(b&&b.now)skew=Date.parse(b.now)-Date.now();
     M=ms;const np={};
     for(const p of b.players)np[p.id]={nick:p.name,av:p.avatar||null,p:{}};
